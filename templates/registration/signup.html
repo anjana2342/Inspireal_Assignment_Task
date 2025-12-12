@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up - B2B Marketplace{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 3rem auto;">
+    <h1 class="page-title">Create Your Account</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="username">Username:</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <div style="color: #dc3545; margin-top: 0.5rem;">
+                    {{ form.username.errors }}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="email">Email:</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+                <div style="color: #dc3545; margin-top: 0.5rem;">
+                    {{ form.email.errors }}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="password1">Password:</label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}
+                <div style="color: #dc3545; margin-top: 0.5rem;">
+                    {{ form.password1.errors }}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="password2">Confirm Password:</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}
+                <div style="color: #dc3545; margin-top: 0.5rem;">
+                    {{ form.password2.errors }}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label>Select Your Role:</label>
+            <div style="margin-top: 0.75rem;">
+                {% for value, label in form.role.field.choices %}
+                    <div style="margin-bottom: 0.5rem;">
+                        <label style="display: flex; align-items: center; font-weight: normal; margin: 0;">
+                            <input type="radio" name="role" value="{{ value }}" style="width: auto; margin-right: 0.5rem;">
+                            <strong>{{ label }}</strong>
+                        </label>
+                        {% if value == 'supplier' %}
+                            <p style="margin-left: 1.5rem; margin-top: 0.25rem; color: #666; font-size: 0.9rem;">
+                                Create and manage product/service listings
+                            </p>
+                        {% else %}
+                            <p style="margin-left: 1.5rem; margin-top: 0.25rem; color: #666; font-size: 0.9rem;">
+                                Browse listings and request to purchase or get quotes
+                            </p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            {% if form.role.errors %}
+                <div style="color: #dc3545; margin-top: 0.5rem;">
+                    {{ form.role.errors }}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="btn-group">
+            <input type="submit" value="Create Account">
+        </div>
+    </form>
+    
+    <p style="text-align: center; margin-top: 1.5rem;">
+        Already have an account? <a href="{% url 'login' %}" style="color: #3498db;">Login here</a>
+    </p>
+</div>
+{% endblock %}

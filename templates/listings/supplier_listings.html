@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}My Listings - B2B Marketplace{% endblock %}
+
+{% block content %}
+<h1 class="page-title">My Listings</h1>
+
+<div style="margin-bottom: 2rem;">
+    <a href="{% url 'create_listing' %}" class="btn">+ Create New Listing</a>
+</div>
+
+{% if listings %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Quantity</th>
+                <th>Pricing</th>
+                <th>Price</th>
+                <th>Location</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for listing in listings %}
+                <tr>
+                    <td><strong>{{ listing.name }}</strong></td>
+                    <td>{{ listing.get_category_display }}</td>
+                    <td>{{ listing.quantity_available }} {{ listing.get_unit_display }}</td>
+                    <td>
+                        {% if listing.pricing_mode == 'fixed' %}
+                            <span class="category-badge" style="background-color: #27ae60;">Fixed</span>
+                        {% else %}
+                            <span class="category-badge" style="background-color: #f39c12;">RFQ</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if listing.pricing_mode == 'fixed' %}
+                            ${{ listing.unit_price }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>{{ listing.location_country }}</td>
+                    <td>
+                        <a href="{% url 'edit_listing' listing.id %}" class="btn"    style="padding:6px 14px; font-size:14px; display:inline-block; vertical-align:middle; margin-right:6px;" >Edit</a>
+                        <form method="post" action="{% url 'delete_listing' listing.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger" style="padding:6px 14px; font-size:14px; display:inline-block; vertical-align:middle;" onclick="return confirm('Are you sure?');">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="no-data">
+        You haven't created any listings yet. <a href="{% url 'create_listing' %}" style="color: #3498db;">Create your first listing</a>
+    </div>
+{% endif %}
+{% endblock %}

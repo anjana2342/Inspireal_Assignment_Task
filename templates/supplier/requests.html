@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Requests - B2B Marketplace{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Manage Requests</h1>
+
+<div class="filter-bar">
+    <form method="get" style="display: flex; gap: 1rem; align-items: center;">
+        <label for="status" style="margin: 0;">Filter by Status:</label>
+        <select name="status" id="status">
+            <option value="">All Statuses</option>
+            {% for value, label in statuses %}
+                <option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filter</button>
+        {% if selected_status %}
+            <a href="{% url 'supplier_requests' %}" class="btn btn-secondary">Clear Filter</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if requests %}
+    <table>
+        <thead>
+            <tr>
+                <th>Listing</th>
+                <th>Buyer</th>
+                <th>Quantity</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for request in requests %}
+                <tr>
+                    <td>
+                        <strong>{{ request.listing.name }}</strong>
+                    </td>
+                    <td>{{ request.buyer.username }}</td>
+                    <td>{{ request.requested_quantity }} {{ request.listing.get_unit_display }}</td>
+                    <td>
+                        {% if request.total_amount %}
+                            ${{ request.total_amount }}
+                        {% else %}
+                            <em>Quote pending</em>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status-badge status-{{ request.status }}">
+                            {{ request.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ request.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        {% if request.status == 'pending' %}
+                            <a href="{% url 'accept_request' request.id %}" class="btn" style="padding: 0.5rem 1rem; font-size: 0.85rem; background-color: #27ae60;">Accept</a>
+                            <a href="{% url 'reject_request' request.id %}" class="btn btn-danger" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Reject</a>
+                        {% else %}
+                            <span style="color: #666; font-style: italic;">{{ request.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="no-data">
+        No requests found. {% if selected_status %}Try a different status filter or{% endif %} check back later!
+    </div>
+{% endif %}
+{% endblock %}

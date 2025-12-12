@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}My Requests - B2B Marketplace{% endblock %}
+
+{% block content %}
+<h1 class="page-title">My Requests</h1>
+
+<div class="filter-bar">
+    <form method="get" style="display: flex; gap: 1rem; align-items: center;">
+        <label for="status" style="margin: 0;">Filter by Status:</label>
+        <select name="status" id="status">
+            <option value="">All Statuses</option>
+            {% for value, label in statuses %}
+                <option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filter</button>
+        {% if selected_status %}
+            <a href="{% url 'buyer_requests' %}" class="btn btn-secondary">Clear Filter</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if requests %}
+    <table>
+        <thead>
+            <tr>
+                <th>Listing</th>
+                <th>Supplier</th>
+                <th>Quantity</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for request in requests %}
+                <tr>
+                    <td>
+                        <strong>{{ request.listing.name }}</strong>
+                    </td>
+                    <td>{{ request.supplier.username }}</td>
+                    <td>{{ request.requested_quantity }} {{ request.listing.get_unit_display }}</td>
+                    <td>
+                        {% if request.listing.pricing_mode == 'fixed' %}
+                            <span class="category-badge" style="background-color: #27ae60;">Purchase</span>
+                        {% else %}
+                            <span class="category-badge" style="background-color: #f39c12;">Quote</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if request.total_amount %}
+                            ${{ request.total_amount }}
+                        {% else %}
+                            <em>Pending</em>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status-badge status-{{ request.status }}">
+                            {{ request.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ request.created_at|date:"M d, Y" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="no-data">
+        You haven't made any requests yet. <a href="{% url 'browse_listings' %}" style="color: #3498db;">Browse listings to get started</a>
+    </div>
+{% endif %}
+{% endblock %}

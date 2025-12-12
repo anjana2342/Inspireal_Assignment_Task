@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ listing.name }} - B2B Marketplace{% endblock %}
+
+{% block content %}
+<style>
+    .request-status {
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+        border-radius: 4px;
+        padding: 1rem;
+        margin-top: 1.5rem;
+    }
+    
+    .request-status strong {
+        color: #155724;
+    }
+</style>
+
+<div style="max-width: 800px; margin: 0 auto;">
+    <a href="{% url 'browse_listings' %}" style="color: #3498db; text-decoration: none;">← Back to Listings</a>
+    
+    <div style="background-color: white; padding: 2rem; border-radius: 8px; margin-top: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <h1 class="page-title" style="margin-top: 0;">{{ listing.name }}</h1>
+        
+        <div style="margin-bottom: 1.5rem;">
+            <span class="category-badge">{{ listing.get_category_display }}</span>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid #ddd;">
+            <div>
+                <h3 style="color: #2c3e50; margin-bottom: 1rem;">Details</h3>
+                <p><strong>Supplier:</strong> {{ listing.owner.username }}</p>
+                <p><strong>Category:</strong> {{ listing.get_category_display }}</p>
+                <p><strong>Available Quantity:</strong> {{ listing.quantity_available }} {{ listing.get_unit_display }}</p>
+                <p><strong>Location:</strong> {{ listing.location_country }}</p>
+                <p><strong>Pricing Mode:</strong> 
+                    {% if listing.pricing_mode == 'fixed' %}
+                        <strong style="color: #27ae60;">Fixed Price</strong>
+                    {% else %}
+                        <strong style="color: #f39c12;">Request For Quote (RFQ)</strong>
+                    {% endif %}
+                </p>
+            </div>
+            
+            <div>
+                <h3 style="color: #2c3e50; margin-bottom: 1rem;">Price</h3>
+                {% if listing.pricing_mode == 'fixed' %}
+                    <div class="price">${{ listing.unit_price }}</div>
+                    <p>Per {{ listing.get_unit_display }}</p>
+                {% else %}
+                    <p style="font-size: 1.1rem; color: #f39c12;">
+                        <strong>Price available upon request</strong>
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 2rem;">
+            <h3 style="color: #2c3e50; margin-bottom: 1rem;">Description</h3>
+            <p style="line-height: 1.6;">{{ listing.description }}</p>
+        </div>
+        
+        {% if user.is_authenticated %}
+            {% if user != listing.owner %}
+                {% if existing_request %}
+                    <div class="request-status">
+                        <strong>✓ You have already requested this listing</strong>
+                        <p style="margin-top: 0.5rem;">Status: 
+                            <span class="status-badge status-{{ existing_request.status }}">
+                                {{ existing_request.get_status_display }}
+                            </span>
+                        </p>
+                    </div>
+                {% else %}
+                    {% if user_role == 'buyer' %}
+                        <h3 style="color: #2c3e50; margin-top: 1.5rem; margin-bottom: 1rem;">
+                            {% if listing.pricing_mode == 'fixed' %}
+                                Request Purchase
+                            {% else %}
+                                Request Quote
+                            {% endif %}
+                        </h3>
+                        
+                        <form method="post" style="max-width: 400px; padding: 1.5rem; background-color: #f9f9f9; border-radius: 4px;">
+                            {% csrf_token %}
+                            
+                            <div class="form-group">
+                                <label for="requested_quantity">Quantity Required *</label>
+                                {{ form.requested_quantity }}
+                                {% if form.requested_quantity.errors %}
+                                    <div style="color: #dc3545; margin-top: 0.5rem;">{{ form.requested_quantity.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            {% if listing.pricing_mode == 'rfq_only' %}
+                                <div class="form-group">
+                                    <label for="message">Message (Optional)</label>
+                                    {{ form.message }}
+                                    {% if form.message.errors %}
+                                        <div style="color: #dc3545; margin-top: 0.5rem;">{{ form.message.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                            
+                            <div class="btn-group">
+                                <input type="submit" value="{% if listing.pricing_mode == 'fixed' %}Request Purchase{% else %}Request Quote{% endif %}">
+                                <a href="{% url 'browse_listings' %}" class="btn btn-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div style="background-color: #cfe2ff; border: 1px solid #b6d4fe; border-radius: 4px; padding: 1rem; margin-top: 1.5rem;">
+                            <p><strong>You are a supplier.</strong> Only buyers can request purchases or quotes.</p>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            {% else %}
+                <div style="background-color: #cfe2ff; border: 1px solid #b6d4fe; border-radius: 4px; padding: 1rem; margin-top: 1.5rem;">
+                    <p><strong>This is your listing.</strong> <a href="{% url 'edit_listing' listing.id %}" style="color: #3498db;">Edit it here</a></p>
+                </div>
+            {% endif %}
+        {% else %}
+            <div style="background-color: #fff3cd; border: 1px solid #ffe69c; border-radius: 4px; padding: 1rem; margin-top: 1.5rem;">
+                <p><strong>Please <a href="{% url 'login' %}" style="color: #3498db;">log in</a> to request this listing.</strong></p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

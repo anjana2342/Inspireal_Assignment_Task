@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if action == 'accept' %}Accept{% else %}Reject{% endif %} Request - B2B Marketplace{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 3rem auto;">
+    <h1 class="page-title">
+        {% if action == 'accept' %}
+            Accept Request
+        {% else %}
+            Reject Request
+        {% endif %}
+    </h1>
+    
+    <div style="background-color: white; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <h3 style="color: #2c3e50; margin-bottom: 1rem;">Request Details</h3>
+        
+        <p><strong>Listing:</strong> {{ request_obj.listing.name }}</p>
+        <p><strong>Buyer:</strong> {{ request_obj.buyer.username }}</p>
+        <p><strong>Quantity Requested:</strong> {{ request_obj.requested_quantity }} {{ request_obj.listing.get_unit_display }}</p>
+        {% if request_obj.total_amount %}
+            <p><strong>Total Amount:</strong> ${{ request_obj.total_amount }}</p>
+        {% endif %}
+        {% if request_obj.message %}
+            <p><strong>Buyer Message:</strong></p>
+            <p style="background-color: #f9f9f9; padding: 1rem; border-left: 3px solid #3498db; margin: 1rem 0;">
+                {{ request_obj.message }}
+            </p>
+        {% endif %}
+    </div>
+    
+    <form method="post" style="background-color: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        {% csrf_token %}
+        
+        <p style="margin-bottom: 1.5rem; color: #666;">
+            Are you sure you want to <strong>{{ action }}</strong> this request?
+        </p>
+        
+        <div class="btn-group">
+            {% if action == 'accept' %}
+                <input type="submit" value="Accept Request" style="background-color: #27ae60;">
+            {% else %}
+                <input type="submit" value="Reject Request" class="btn btn-danger">
+            {% endif %}
+            <a href="{% url 'supplier_requests' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
